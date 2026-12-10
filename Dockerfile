@@ -1,8 +1,7 @@
 # ---------- Stage 1: build frontend assets (Vite) ----------
-FROM node:20-alpine AS assets
+FROM node:20-slim AS assets
 WORKDIR /app
 
-# Render passes these as build args; Vite bakes them into the JS
 ARG VITE_APP_NAME=SmartChat
 ARG VITE_REVERB_APP_KEY
 ARG VITE_REVERB_HOST
@@ -15,7 +14,7 @@ ENV VITE_APP_NAME=$VITE_APP_NAME \
     VITE_REVERB_SCHEME=$VITE_REVERB_SCHEME
 
 COPY package*.json ./
-RUN npm ci
+RUN npm ci || npm install
 COPY . .
 RUN npm run build
 
@@ -28,7 +27,6 @@ RUN apt-get update && apt-get install -y git unzip libzip-dev libpng-dev libonig
     && a2enmod rewrite \
     && rm -rf /var/lib/apt/lists/*
 
-# Serve from /public and listen on Render's $PORT
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
 RUN sed -ri 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-available/*.conf /etc/apache2/apache2.conf \
     && sed -ri 's!Listen 80!Listen ${PORT}!g' /etc/apache2/ports.conf \
