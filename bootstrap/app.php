@@ -13,6 +13,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+         // Render terminates HTTPS at its proxy, so trust it to get correct https URLs
+        $middleware->trustProxies(at: '*');
         $middleware->web(append: [
             \App\Http\Middleware\UpdateLastSeen::class,
         ]);
