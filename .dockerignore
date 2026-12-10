@@ -1,8 +1,6 @@
-
-.git
-.env
-.env.*
-!.env.example
 node_modules
 vendor
+.git
+.env
 storage/logs/*
+public/build
