@@ -1,6 +1,7 @@
+.git
 node_modules
 vendor
-.git
 .env
-storage/logs/*
+public/hot
 public/build
+storage/logs/*.log
