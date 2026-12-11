@@ -4,14 +4,18 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci
 COPY . .
+ARG VITE_REVERB_APP_KEY
+ARG VITE_REVERB_HOST
+ARG VITE_REVERB_PORT
+ARG VITE_REVERB_SCHEME
 RUN npm run build
 
 # ---------- Stage 2: PHP + Apache (the real app) ----------
-FROM php:8.3-apache
+FROM php:8.4-apache
 
 # System packages + PHP extensions Laravel needs (MySQL and PostgreSQL both supported)
 RUN apt-get update && apt-get install -y git unzip libzip-dev libpng-dev libpq-dev \
-    && docker-php-ext-install pdo_mysql pdo_pgsql zip bcmath gd \
+    && docker-php-ext-install pdo_mysql pdo_pgsql zip bcmath gd pcntl \
     && a2enmod rewrite \
     && rm -rf /var/lib/apt/lists/*
 
@@ -40,3 +44,4 @@ RUN sed -i 's/\r$//' /usr/local/bin/entrypoint.sh && chmod +x /usr/local/bin/ent
 
 EXPOSE 80
 ENTRYPOINT ["entrypoint.sh"]
+
